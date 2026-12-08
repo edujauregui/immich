@@ -91,10 +91,7 @@ class _ImmichLogoWithText extends StatelessWidget {
   Widget build(BuildContext context) => AnimatedOpacity(
     opacity: IconTheme.of(context).opacity ?? 1,
     duration: kThemeChangeDuration,
-    child: SvgPicture.asset(
-      context.isDarkTheme ? 'assets/immich-logo-inline-dark.svg' : 'assets/immich-logo-inline-light.svg',
-      height: 40,
-    ),
+    child: SvgPicture.asset(context.isDarkTheme ? 'assets/immich-logo.svg' : 'assets/immich-logo.svg', height: 28),
   );
 }
 
@@ -160,7 +157,7 @@ class _ProfileIndicator extends ConsumerWidget {
                       size: 34,
                       user: user,
                       opacity: IconTheme.of(context).opacity ?? 1,
-                      hasBorder: true,
+                      hasBorder: false,
                     ),
                   ),
                 ),
