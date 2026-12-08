@@ -16,6 +16,7 @@ import 'package:immich_mobile/providers/infrastructure/readonly_mode.provider.da
 import 'package:immich_mobile/providers/search/search_input_focus.provider.dart';
 import 'package:immich_mobile/providers/tab.provider.dart';
 import 'package:immich_mobile/routing/router.dart';
+import 'package:immich_mobile/pages/common/floating_nav_bar.dart';
 
 @RoutePage()
 class TabShellPage extends ConsumerStatefulWidget {
@@ -87,6 +88,7 @@ class _TabShellPageState extends ConsumerState<TabShellPage> {
           onPopInvokedWithResult: (didPop, _) => !didPop ? tabsRouter.setActiveIndex(0) : null,
           child: Scaffold(
             resizeToAvoidBottomInset: false,
+            extendBody: true,
             body: isScreenLandscape
                 ? Row(
                     children: [
@@ -96,7 +98,11 @@ class _TabShellPageState extends ConsumerState<TabShellPage> {
                     ],
                   )
                 : child,
-            bottomNavigationBar: _BottomNavigationBar(tabsRouter: tabsRouter, destinations: navigationDestinations),
+            bottomNavigationBar: FloatingNavBar(
+              tabsRouter: tabsRouter,
+              destinations: navigationDestinations,
+              onDestinationSelected: (index) => _onNavigationSelected(tabsRouter, index, ref),
+            ),
           ),
         );
       },
@@ -131,52 +137,4 @@ void _onNavigationSelected(TabsRouter router, int index, WidgetRef ref) {
   ref.read(hapticFeedbackProvider.notifier).selectionClick();
   router.setActiveIndex(index);
   ref.read(tabProvider.notifier).state = TabEnum.values[index];
-}
-
-class _BottomNavigationBar extends ConsumerStatefulWidget {
-  const _BottomNavigationBar({required this.tabsRouter, required this.destinations});
-
-  final List<Widget> destinations;
-  final TabsRouter tabsRouter;
-
-  @override
-  ConsumerState createState() => _BottomNavigationBarState();
-}
-
-class _BottomNavigationBarState extends ConsumerState<_BottomNavigationBar> {
-  bool hideNavigationBar = false;
-  StreamSubscription? _eventSubscription;
-
-  @override
-  void initState() {
-    super.initState();
-    _eventSubscription = EventStream.shared.listen<MultiSelectToggleEvent>(_onEvent);
-  }
-
-  void _onEvent(MultiSelectToggleEvent event) {
-    setState(() {
-      hideNavigationBar = event.isEnabled;
-    });
-  }
-
-  @override
-  void dispose() {
-    unawaited(_eventSubscription?.cancel());
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final isScreenLandscape = context.orientation == Orientation.landscape;
-
-    if (isScreenLandscape || hideNavigationBar) {
-      return const SizedBox.shrink();
-    }
-
-    return NavigationBar(
-      selectedIndex: widget.tabsRouter.activeIndex,
-      onDestinationSelected: (index) => _onNavigationSelected(widget.tabsRouter, index, ref),
-      destinations: widget.destinations,
-    );
-  }
 }
