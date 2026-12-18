@@ -6,6 +6,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:immich_mobile/generated/translations.g.dart';
 import 'package:immich_mobile/providers/app_settings.provider.dart';
 import 'package:immich_mobile/providers/infrastructure/settings.provider.dart';
+import 'package:immich_mobile/providers/infrastructure/timeline.provider.dart';
 import 'package:immich_ui/immich_ui.dart';
 
 class LayoutSettings extends HookConsumerWidget {
@@ -14,6 +15,8 @@ class LayoutSettings extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tilesPerRow = useState(ref.watch(appConfigProvider.select((s) => s.timeline.tilesPerRow)));
+    final isBentoGrid = ref.watch(appConfigProvider.select((s) => s.timeline.bentoGrid));
+    final bentoGrid = useValueNotifier(isBentoGrid);
     useValueChanged<int, void>(tilesPerRow.value, (_, _) {
       unawaited(ref.read(settingsProvider).write(.timelineTilesPerRow, tilesPerRow.value));
     });
@@ -22,17 +25,28 @@ class LayoutSettings extends HookConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SettingGroupTitle(title: context.t.asset_list_layout_sub_title, icon: Icons.view_module_outlined),
-        SettingsSliderListTile(
-          valueNotifier: tilesPerRow,
-          text: context.t.theme_setting_asset_list_tiles_per_row_title(count: tilesPerRow.value),
-          label: "${tilesPerRow.value}",
-          maxValue: 6,
-          minValue: 2,
-          noDivisons: 4,
-          onChangeEnd: (value) {
+        SettingsSwitchListTile(
+          valueNotifier: bentoGrid,
+          title: 'Bento Grid',
+          onChanged: (value) {
+            unawaited(ref.read(settingsProvider).write(.timelineBentoGrid, value));
             ref.invalidate(appSettingsServiceProvider);
+            ref.invalidate(settingsProvider);
+            ref.invalidate(timelineServiceProvider);
           },
         ),
+        if (!isBentoGrid)
+          SettingsSliderListTile(
+            valueNotifier: tilesPerRow,
+            text: context.t.theme_setting_asset_list_tiles_per_row_title(count: tilesPerRow.value),
+            label: "${tilesPerRow.value}",
+            maxValue: 6,
+            minValue: 2,
+            noDivisons: 4,
+            onChangeEnd: (value) {
+              ref.invalidate(appSettingsServiceProvider);
+            },
+          ),
       ],
     );
   }

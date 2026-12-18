@@ -45,6 +45,9 @@ class TimelineFactory {
   const TimelineFactory({required this._timelineRepository, required this._settingsRepository});
 
   GroupAssetsBy get groupBy {
+    if (_settingsRepository.appConfig.timeline.bentoGrid) {
+      return GroupAssetsBy.day;
+    }
     final group = _settingsRepository.appConfig.timeline.groupAssetsBy;
     // We do not support auto grouping in the new timeline yet, fallback to day grouping
     return group == GroupAssetsBy.auto ? GroupAssetsBy.day : group;

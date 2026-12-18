@@ -17,6 +17,7 @@ import 'package:immich_mobile/presentation/widgets/timeline/scrubber.widget.dart
 import 'package:immich_mobile/presentation/widgets/timeline/segment.model.dart';
 import 'package:immich_mobile/presentation/widgets/timeline/sliver_segmented_list.dart';
 import 'package:immich_mobile/presentation/widgets/timeline/timeline.state.dart';
+import 'package:immich_mobile/presentation/widgets/timeline/timeline_date_island.dart';
 import 'package:immich_mobile/presentation/widgets/timeline/timeline_drag_selection.dart';
 import 'package:immich_mobile/presentation/widgets/timeline/timeline_pinch_zoom.dart';
 import 'package:immich_mobile/providers/infrastructure/readonly_mode.provider.dart';
@@ -45,6 +46,8 @@ class Timeline extends ConsumerWidget {
     this.readOnly = false,
     this.persistentBottomBar = false,
     this.loadingWidget,
+    this.showDateIsland = false,
+    this.bentoGrid = false,
   });
 
   final Widget? topSliverWidget;
@@ -60,6 +63,8 @@ class Timeline extends ConsumerWidget {
   final bool readOnly;
   final bool persistentBottomBar;
   final Widget? loadingWidget;
+  final bool showDateIsland;
+  final bool bentoGrid;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -78,6 +83,7 @@ class Timeline extends ConsumerWidget {
                 showStorageIndicator: showStorageIndicator,
                 withStack: withStack,
                 groupBy: groupBy,
+                bentoGrid: bentoGrid,
               ),
             ),
             if (readOnly) readonlyModeProvider.overrideWith(() => _AlwaysReadOnlyNotifier()),
@@ -93,6 +99,7 @@ class Timeline extends ConsumerWidget {
             snapToMonth: snapToMonth,
             maxWidth: constraints.maxWidth,
             loadingWidget: loadingWidget,
+            showDateIsland: showDateIsland,
           ),
         );
       },
@@ -123,6 +130,8 @@ class _SliverTimeline extends ConsumerStatefulWidget {
     this.snapToMonth = true,
     this.maxWidth,
     this.loadingWidget,
+    this.showDateIsland = false,
+    this.bentoGrid = false,
   });
 
   final Widget? topSliverWidget;
@@ -135,6 +144,8 @@ class _SliverTimeline extends ConsumerStatefulWidget {
   final bool snapToMonth;
   final double? maxWidth;
   final Widget? loadingWidget;
+  final bool showDateIsland;
+  final bool bentoGrid;
 
   @override
   ConsumerState createState() => _SliverTimelineState();
@@ -431,6 +442,13 @@ class _SliverTimelineState extends ConsumerState<_SliverTimeline> with WidgetsBi
                             onNotification: _onScrollVelocityNotification,
                             child: timeline,
                           ),
+                          if (widget.showDateIsland && !isSelectionMode)
+                            TimelineDateIsland(
+                              scrollController: _scrollController,
+                              segments: segments,
+                              hasAppBar: widget.appBar != null,
+                              topSliverHeight: (widget.topSliverWidgetHeight ?? 0) + appBarExpandedHeight,
+                            ),
                           if (isBottomWidgetVisible)
                             Positioned(
                               top: MediaQuery.paddingOf(context).top,

@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:immich_mobile/domain/models/timeline.model.dart';
+import 'package:immich_mobile/presentation/widgets/timeline/bento/segment_builder.dart';
 import 'package:immich_mobile/presentation/widgets/timeline/constants.dart';
 import 'package:immich_mobile/presentation/widgets/timeline/fixed/segment_builder.dart';
 import 'package:immich_mobile/presentation/widgets/timeline/segment.model.dart';
@@ -22,6 +23,7 @@ abstract class TimelineArgs with _$TimelineArgs {
     @Default(false) bool showStorageIndicator,
     @Default(false) bool withStack,
     GroupAssetsBy? groupBy,
+    @Default(false) bool bentoGrid,
   }) = _TimelineArgs;
 }
 
@@ -69,8 +71,10 @@ class TimelineStateNotifier extends Notifier<TimelineState> {
 // It should be used only after the timeline service and timeline args provider is overridden
 final timelineSegmentProvider = StreamProvider.autoDispose<List<Segment>>((ref) async* {
   // maxHeight is left out on purpose, a height-only change must not restart the bucket stream
-  final (maxWidth, columnCount, spacing, groupByArg) = ref.watch(
-    timelineArgsProvider.select((args) => (args.maxWidth, args.columnCount, args.spacing, args.groupBy)),
+  final (maxWidth, columnCount, spacing, groupByArg, bentoGrid) = ref.watch(
+    timelineArgsProvider.select(
+      (args) => (args.maxWidth, args.columnCount, args.spacing, args.groupBy, args.bentoGrid),
+    ),
   );
   final availableTileWidth = maxWidth - (spacing * (columnCount - 1));
   final tileExtent = math.max(0, availableTileWidth) / columnCount;
@@ -79,6 +83,9 @@ final timelineSegmentProvider = StreamProvider.autoDispose<List<Segment>>((ref) 
 
   final timelineService = ref.watch(timelineServiceProvider);
   yield* timelineService.watchBuckets().map((buckets) {
+    if (bentoGrid) {
+      return BentoSegmentBuilder(buckets: buckets, maxWidth: maxWidth, spacing: spacing).generate();
+    }
     return FixedSegmentBuilder(
       buckets: buckets,
       tileHeight: tileExtent,

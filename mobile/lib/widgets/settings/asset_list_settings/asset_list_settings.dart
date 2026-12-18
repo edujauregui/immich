@@ -17,6 +17,7 @@ class AssetListSettings extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final storageIndicator = useValueNotifier(ref.watch(appConfigProvider.select((s) => s.timeline.storageIndicator)));
     final smoothScrubbing = useValueNotifier(ref.watch(appConfigProvider.select((s) => s.timeline.smoothScrubbing)));
+    final isBentoGrid = ref.watch(appConfigProvider.select((s) => s.timeline.bentoGrid));
 
     final assetListSetting = [
       SettingsSwitchListTile(
@@ -39,7 +40,7 @@ class AssetListSettings extends HookConsumerWidget {
         },
       ),
       const LayoutSettings(),
-      const GroupSettings(),
+      if (!isBentoGrid) const GroupSettings(),
     ];
 
     return SettingsSubPageScaffold(settings: assetListSetting, showDivider: true);

@@ -69,6 +69,12 @@ class FixedSegment extends Segment {
   }
 
   @override
+  int assetIndexForChildIndex(int index) {
+    final rowIndexInSegment = math.max(0, index - (firstIndex + 1));
+    return firstAssetIndex + (rowIndexInSegment * columnCount);
+  }
+
+  @override
   Widget builder(BuildContext context, int index) {
     final rowIndexInSegment = index - (firstIndex + 1);
     final assetIndex = rowIndexInSegment * columnCount;

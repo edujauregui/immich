@@ -50,6 +50,8 @@ abstract class Segment {
 
   Widget builder(BuildContext context, int index);
 
+  int assetIndexForChildIndex(int index) => firstAssetIndex;
+
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) {
