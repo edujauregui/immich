@@ -167,7 +167,7 @@ class _ProfileIndicator extends ConsumerWidget {
   }
 }
 
-const double _kBadgeWidgetSize = 30.0;
+const double _kBadgeWidgetSize = 24.0;
 
 class _BackupIndicator extends ConsumerWidget {
   const _BackupIndicator();
@@ -192,7 +192,7 @@ class _BackupIndicator extends ConsumerWidget {
         alignment: Alignment.bottomRight,
         isLabelVisible: indicatorIcon != null,
         offset: const Offset(-2, -12),
-        child: Icon(Icons.backup_rounded, size: _kBadgeWidgetSize, color: context.primaryColor),
+        child: Icon(Icons.cloud_upload_outlined, size: _kBadgeWidgetSize, color: context.primaryColor),
       ),
     );
   }
