@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
@@ -357,6 +358,7 @@ class _BentoAssetTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final remoteSize = size * MediaQuery.devicePixelRatioOf(context);
+    final localSize = Size(math.min(remoteSize.width, 900), math.min(remoteSize.height, 900));
     final heroOffset = TabsRouterScope.of(context)?.controller.activeIndex ?? 0;
     final lockSelection = _getLockSelectionStatus(ref);
     final showStorageIndicator = ref.watch(timelineArgsProvider.select((args) => args.showStorageIndicator));
@@ -369,6 +371,7 @@ class _BentoAssetTile extends ConsumerWidget {
         onLongPress: () => lockSelection || isReadonlyModeEnabled ? null : _handleOnLongPress(ref, asset),
         child: ThumbnailTile(
           asset,
+          size: localSize,
           remoteSize: remoteSize,
           lockSelection: lockSelection,
           showStorageIndicator: showStorageIndicator,
